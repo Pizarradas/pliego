@@ -1,166 +1,171 @@
-# Pliego · modos de lectura, publicidad y cuotas sobre SYX
+# Pliego · reading modes, advertising and subscription tiers on SYX
 
-Portada y artículo de un diario generalista ficticio con cinco modos de lectura,
-cada uno con claro y oscuro. El HTML es el mismo en todos los modos: el modo vive
-en `<html data-lectura="…">` y la apariencia en `<html data-theme="…">`, la misma
-convención que usa SYX para el tema oscuro.
+### [View the demo →](https://pizarradas.github.io/pliego/)
 
-## Estructura
+Front page and article of a fictional general-interest newspaper with seven reading
+modes, each in light and dark. The HTML is the same in every mode: the mode lives in
+`<html data-lectura="…">` and the appearance in `<html data-theme="…">`, the same
+convention SYX uses for its dark theme.
+
+The site, its class names and its modes are in Spanish. Mode and tier names are kept
+as they appear in the code, with an English gloss where they are introduced.
+
+## Structure
 
 ```
-index.html              portada
-articulo.html           artículo (NewsArticle en JSON-LD)
-css/pliego.css         contrato de lectura (tokens --pliego-*) y maqueta, mobile first
-css/lectura/diario.css  modo por defecto
-css/lectura/facil.css   lectura fácil
-css/lectura/reportaje.css
-css/lectura/edicion.css premium
-css/lectura/expres.css  escaneo rápido
-css/lectura/contexto.css antecedentes antes de la historia
-css/lectura/escucha.css lectura en voz alta (solo Mecenas)
-css/pliego-adaptaciones.css impresión, más contraste y ahorro de datos
-css/pliego-publicidad.css  mapa de publicidad y escalera de cuotas
-css/pliego-planes.css   página de cuotas
-css/pliego-acabados.css acabados por cuota
-css/pliego-demo.css     barra de demostración (cuota, modo, tema, mapa)
-suscripcion.html        cuotas, comparativa de formatos y compromisos
-img/pub/                creatividades de anunciantes ficticios
-auditoria/             auditoría de detalle (ver AUDITORIA.md)
-js/pliego-lectura.js   escribe data-lectura / data-theme, progreso de lectura, acciones
-syx/                    tema example-01 compilado y fuentes de SYX v5.0.0
-img/                    ilustraciones generadas para la demo
+index.html                   front page
+articulo.html                article (NewsArticle in JSON-LD)
+css/pliego.css               reading contract (--pliego-* tokens) and layout, mobile first
+css/lectura/diario.css       default mode
+css/lectura/facil.css        easy reading
+css/lectura/reportaje.css    long-form feature
+css/lectura/edicion.css      premium
+css/lectura/expres.css       quick scanning
+css/lectura/contexto.css     background before the story
+css/lectura/escucha.css      read aloud (Mecenas only)
+css/pliego-adaptaciones.css  print, higher contrast and data saving
+css/pliego-publicidad.css    ad map and tier ladder
+css/pliego-planes.css        subscription page
+css/pliego-acabados.css      finishes per tier
+css/pliego-demo.css          demo bar (tier, mode, theme, map)
+suscripcion.html             tiers, format comparison and commitments
+img/pub/                     creatives from fictional advertisers
+auditoria/                   detailed audit (see AUDITORIA.md)
+js/pliego-lectura.js         writes data-lectura / data-theme, reading progress, actions
+syx/                         compiled example-01 theme and fonts from SYX v5.0.0
+img/                         illustrations generated for the demo
 ```
 
-## Cómo funciona
+## How it works
 
-1. **SYX pone el vocabulario.** Botones, etiquetas, radios, migas, barra de
-   progreso, tabla, cifras, avatares y desplegables son `atom-*` y `mol-*` sin
-   tocar. La app no repinta ninguna clase de SYX (`syx-scan`: 0 hallazgos altos o
-   medios).
-2. **`pliego.css` define el contrato.** Un centenar de tokens `--pliego-*` que leen
-   `--semantic-*`: papeles y tintas, familias, escala, medida, imagen, rejillas
-   con áreas con nombre, líneas con nombre del artículo y palancas de visibilidad.
-   Ninguna regla lleva un color ni una familia escritos a mano.
-3. **Cada modo reescribe dos capas y nada más.**
-   - `--semantic-*`: paleta, familias y radios. Así cambian también los átomos
-     de SYX (un botón, una etiqueta o la barra de progreso adoptan el modo sin
-     una línea de CSS propia).
-   - `--pliego-*`: medida, rejilla, proporción y filtro de imagen, qué se ve.
-   - Unas pocas reglas estructurales, siempre en `@layer syx.app`.
-4. **Oscuro sin duplicar.** Cada color de modo se declara una vez con
-   `light-dark(claro, oscuro)`. SYX ya fija `color-scheme` en sus tres estados
-   (sistema, `data-theme="light"`, `data-theme="dark"`), así que el mismo token
-   resuelve bien en los tres. Solo lo que no es color (el filtro de imagen de
-   Edición) repite el patrón de tres bloques.
+1. **SYX provides the vocabulary.** Buttons, tags, radios, breadcrumbs, progress
+   bar, table, figures, avatars and disclosures are untouched `atom-*` and `mol-*`.
+   The app doesn't restyle any SYX class (`syx-scan`: 0 high or medium findings).
+2. **`pliego.css` defines the contract.** Around a hundred `--pliego-*` tokens that
+   read `--semantic-*`: papers and inks, families, scale, measure, image, grids with
+   named areas, named article lines and visibility switches. No rule has a
+   hard-coded colour or font family.
+3. **Each mode rewrites two layers and nothing else.**
+   - `--semantic-*`: palette, families and radii. This changes the SYX atoms too
+     (a button, a tag or the progress bar adopt the mode without a line of
+     custom CSS).
+   - `--pliego-*`: measure, grid, image ratio and filter, what is shown.
+   - A few structural rules, always in `@layer syx.app`.
+4. **Dark without duplication.** Each mode colour is declared once with
+   `light-dark(light, dark)`. SYX already sets `color-scheme` in its three states
+   (system, `data-theme="light"`, `data-theme="dark"`), so the same token resolves
+   correctly in all three. Only what isn't a colour (Edición's image filter)
+   repeats the three-block pattern.
 
-## Mínimos de marca
+## Brand minimums
 
-Para que los modos no parezcan periódicos distintos, todos comparten:
+So that the modes don't look like different newspapers, they all share:
 
-- **Tres constantes de color** en `css/pliego.css`, en claro y en oscuro:
-  papel, tinta y lacre. Toda la paleta semántica de SYX se deriva de ellas con
-  color relativo (`oklch(from var(--pliego-lacre-claro) …)`). Un modo solo
-  puede desplazar luminosidad o croma unas décimas; el «rotulador» de Exprés y
-  el «oro» de Mecenas salen del lacre, no son colores nuevos.
-- **Una sola familia: Roboto Serif.** Cuatro ejes (anchura 50–150, tamaño
-  óptico 8–144, peso 100–900, grado −50–100) más cursiva. Cada rol (titular,
-  texto, interfaz, dato, cabecera) tiene su voz con tokens `--pliego-<rol>-ancho`
-  y `--pliego-<rol>-ejes`; SYX la hereda en botones, etiquetas y formularios.
-- **El eje de grado compensa el modo oscuro**: −35 en oscuro, para que la tinta
-  clara no engorde y el texto no se recoloque al cambiar de tema.
-- **La cabecera «Pliego»** se compone igual en todos los modos.
+- **Three colour constants** in `css/pliego.css`, in light and dark: paper
+  (*papel*), ink (*tinta*) and sealing-wax red (*lacre*). The whole SYX semantic
+  palette derives from them with relative colour
+  (`oklch(from var(--pliego-lacre-claro) …)`). A mode can only shift lightness or
+  chroma by a few tenths; the "highlighter" in Exprés and the "gold" in Mecenas come
+  from the wax red, they are not new colours.
+- **A single family: Roboto Serif.** Four axes (width 50–150, optical size 8–144,
+  weight 100–900, grade −50–100) plus italic. Each role (headline, text, interface,
+  data, masthead) has its own voice through `--pliego-<rol>-ancho` and
+  `--pliego-<rol>-ejes` tokens; SYX inherits it in buttons, tags and forms.
+- **The grade axis compensates for dark mode**: −35 in dark, so that light ink
+  doesn't look heavier and text doesn't reflow when the theme changes.
+- **The "Pliego" masthead** is set the same way in every mode.
 
-## Los modos
+## The modes
 
-| Modo | Color sobre los mínimos | Voz de Roboto Serif |
+| Mode | Colour on top of the minimums | Roboto Serif voice |
 |---|---|---|
-| Diario | tal cual | titular 640 / anchura 92 %, texto neutro |
-| Fácil | tinta más negra, lacre más oscuro (AAA), pizarra en oscuro | todo más ancho (104–106 %), grado +25, tamaño óptico 14 |
-| Reportaje | papel de cine en oscuro | titular 300 en tamaño óptico 144 |
-| Edición | papel con más cuerpo, tinta más azul | titular 420 / anchura 72 % / óptico 144, mayúscula espaciada |
-| Exprés | papel sin temperatura, rotulador del lacre | titular 700 / anchura 60 %, texto 82 % |
-| Contexto | bloques de contexto sobre el tono suave del lacre | titular 560 / anchura 96 % |
-| Escucha (Mecenas) | acento en el oro de Mecenas | texto 1,31 rem, óptico 18, interlineado 1,7 |
+| Diario (daily) | as is | headline 640 / width 92%, neutral text |
+| Fácil (easy) | blacker ink, darker wax red (AAA), slate in dark | everything wider (104–106%), grade +25, optical size 14 |
+| Reportaje (feature) | cinema paper in dark | headline 300 at optical size 144 |
+| Edición (edition) | paper with more body, bluer ink | headline 420 / width 72% / optical 144, letterspaced capitals |
+| Exprés (express) | paper with no colour temperature, highlighter from the wax red | headline 700 / width 60%, text 82% |
+| Contexto (context) | context blocks on the soft tone of the wax red | headline 560 / width 96% |
+| Escucha (listen, Mecenas only) | accent in Mecenas gold | text 1.31 rem, optical 18, line height 1.7 |
 
-**Contexto** pasa cuerpo y capítulos a `display: contents` para que claves,
-cronología, datos, desplegables y notas suban al principio con `order`; abre
-los desplegables, escribe las siglas enteras y marca los `<dfn>`.
+**Contexto** switches the body and chapters to `display: contents` so that key points,
+timeline, data, disclosures and notes move to the top with `order`; it opens the
+disclosures, spells out acronyms and marks each `<dfn>`.
 
-**Escucha** solo se aplica con `data-cuota="mecenas"`. En otra cuota se ve la
-edición Diario con una tarjeta de desbloqueo. El reproductor usa la síntesis de
-voz del navegador (`speechSynthesis`, voz es-ES), lee titular, entradilla,
-capítulos, párrafos y citas, ilumina el párrafo que suena y atenúa el resto,
-salta por capítulos, cambia de velocidad y se integra con los controles del
-sistema (Media Session). Las duraciones se calculan en el peor caso, a 140
-palabras por minuto. La portada se convierte en una lista de escucha.
+**Escucha** only applies with `data-cuota="mecenas"`. On any other tier you see the
+Diario edition with an unlock card. The player uses the browser's speech synthesis
+(`speechSynthesis`, es-ES voice), reads the headline, standfirst, chapters, paragraphs
+and quotes, highlights the paragraph being read and dims the rest, skips between
+chapters, changes speed and integrates with the system controls (Media Session).
+Durations are calculated for the worst case, at 140 words per minute. The front page
+becomes a listening list.
 
-## Adaptaciones automáticas
+## Automatic adaptations
 
-Sin botón, las pide el sistema del lector: `@media print` (solo el artículo,
-desplegables abiertos, sin publicidad ni controles), `prefers-contrast: more`
-(tinta y filetes reforzados, grado +40, enlaces subrayados) y
-`prefers-reduced-data` (sin ilustraciones ni creatividades).
+No button needed, the reader's system asks for them: `@media print` (article only,
+disclosures open, no ads or controls), `prefers-contrast: more` (stronger ink and
+rules, grade +40, underlined links) and `prefers-reduced-data` (no illustrations or
+ad creatives).
 
-## Acabados por cuota (`css/pliego-acabados.css`)
+## Finishes per tier (`css/pliego-acabados.css`)
 
-`--pliego-nivel` (0 Abierto · 1 Lector · 2 Habitual · 3 Mecenas) escala en
-`calc()` el aire entre bloques, el interlineado y la apretura de titulares. Sobre
-eso, rasgos por peldaño:
+`--pliego-nivel` (0 Abierto · 1 Lector · 2 Habitual · 3 Mecenas; that is open, reader,
+regular and patron) uses `calc()` to scale the space between blocks, the line height
+and the tightness of headlines. On top of that, each step adds its own features:
 
-- **Lector:** línea de suscripción junto a la fecha, filetes de bloque en lacre.
-- **Habitual:** capitular (Diario y Edición), filete fino de 0,75 px, títulos de
-  bloque y números de «Lo más leído» en cursiva de cartel.
-- **Mecenas:** cabecera expandida (anchura 145 %), oro derivado del lacre en
-  filetes, capitular y progreso, grano de papel, florones, pies de foto en cursiva.
+- **Lector:** subscription line next to the date, block rules in wax red.
+- **Habitual:** drop cap (Diario and Edición), fine 0.75 px rule, block titles and
+  "Lo más leído" (most read) numbers in display italic.
+- **Mecenas:** expanded masthead (width 145%), gold derived from the wax red in rules,
+  drop cap and progress bar, paper grain, fleurons, captions in italic.
 
-Fácil no recibe nada que reste legibilidad (ni capitular, ni grano, ni cursivas)
-y Exprés nada que reste densidad. La matriz completa está en la cabecera del CSS.
+Fácil gets nothing that reduces legibility (no drop cap, grain or italics) and Exprés
+nothing that reduces density. The full matrix is in the CSS header.
 
-## Publicidad y cuotas
+## Advertising and tiers
 
-La cuota vive en `<html data-cuota="abierto|lector|habitual|mecenas">`. Cada hueco
-declara en el HTML a qué cuotas se sirve (`data-cuotas`), su formato y su medida.
-El CSS decide qué se pinta y cuánto molesta, con tokens `--pliego-pub-*` que leen
-`--semantic-*`, así que cada modo de lectura repinta también la publicidad.
+The tier lives in `<html data-cuota="abierto|lector|habitual|mecenas">`. Each slot
+declares in the HTML which tiers it is served to (`data-cuotas`), its format and its
+size. The CSS decides what is painted and how intrusive it is, with `--pliego-pub-*`
+tokens that read `--semantic-*`, so each reading mode restyles the advertising too.
 
-| Cuota | Precio | Publicidad |
+| Tier | Price | Advertising |
 |---|---|---|
-| Abierto | 0 € | billboard, media página fija, billboard intermedio, in-read ×2, vídeo outstream sin sonido, anclaje con cierre, piel (≥ 1600 px), nativo, patrocinio y recomendaciones |
-| Lector | 4,99 €/mes | leaderboard en lugar de billboard, media página sin fijar, un in-read, nativo, patrocinio y recomendaciones |
-| Habitual | 8,99 €/mes | solo pieza patrocinada marcada y patrocinio de sección |
-| Mecenas | 14,99 €/mes | ninguna |
+| Abierto | €0 | billboard, sticky half page, mid-page billboard, in-read ×2, silent outstream video, closable anchor, skin (≥ 1600 px), native, sponsorship and recommendations |
+| Lector | €4.99/month | leaderboard instead of billboard, non-sticky half page, one in-read, native, sponsorship and recommendations |
+| Habitual | €8.99/month | only a labelled sponsored piece and section sponsorship |
+| Mecenas | €14.99/month | none |
 
-- `data-mapa-pub` muestra el mapa: cada hueco con su formato, medida y cuotas;
-  los que tu cuota no recibe aparecen como fantasma.
-- Un contador CSS cuenta en el pie solo los anuncios pintados.
-- Espacio reservado con `width`/`height` y `<source>` por ancho (sin saltos de
-  maquetación), etiqueta «Publicidad» en todos los huecos, `rel="sponsored"`.
-- Nunca: intersticiales, pop-ups, vídeo con sonido, fijos por encima del 30 %
-  de la pantalla o sin cierre (Better Ads Standards).
-- Los modos de lectura son gratis en todas las cuotas.
+- `data-mapa-pub` shows the map: each slot with its format, size and tiers; the ones
+  your tier doesn't receive appear as ghosts.
+- A CSS counter in the footer counts only the ads that are painted.
+- Space reserved with `width`/`height` and `<source>` per width (no layout shift),
+  a "Publicidad" (advertising) label on every slot, `rel="sponsored"`.
+- Never: interstitials, pop-ups, video with sound, sticky ads over 30% of the screen
+  or without a close button (Better Ads Standards).
+- Reading modes are free on every tier.
 
-## Barra de demostración
+## Demo bar
 
-Franja en tinta invertida encima de la cabecera, en las tres páginas: cuota,
-modo, tema y mapa de publicidad con un toque. Comparte nombres de campo con el
-panel «Modo de lectura», así que los dos se sincronizan, y lo elegido persiste
-al navegar. No forma parte del periódico: en producción se quita el `<aside
-class="pliego-demo">` y su CSS.
+A strip in inverted ink above the header, on all three pages: tier, mode, theme and ad
+map in one tap. It shares field names with the "Modo de lectura" (reading mode) panel,
+so the two stay in sync, and your choices persist as you navigate. It isn't part of the
+newspaper: in production, remove `<aside class="pliego-demo">` and its CSS.
 
-## Añadir un modo
+## Adding a mode
 
-1. Crea `css/lectura/<modo>.css` con un bloque `:root[data-lectura="<modo>"]`
-   que reescriba los `--semantic-*` de color con `light-dark()` y los
-   `--pliego-*` que necesites.
-2. Añade su tarjeta `.pliego-opcion--<modo>` en el panel y su nombre en `MODOS`
-   de `js/pliego-lectura.js`.
-3. Pasa `npx syx-scan css index.html articulo.html --tema example-01`.
+1. Create `css/lectura/<modo>.css` with a `:root[data-lectura="<modo>"]` block that
+   rewrites the `--semantic-*` colours with `light-dark()` and whichever `--pliego-*`
+   you need.
+2. Add its `.pliego-opcion--<modo>` card to the panel and its name to `MODOS` in
+   `js/pliego-lectura.js`.
+3. Run `npx syx-scan css index.html articulo.html --tema example-01`.
 
-## Requisitos de navegador
+## Browser requirements
 
-`light-dark()`, color relativo de OKLCH, `subgrid`, `:has()`, la Popover API, `@starting-style` y
-`::details-content` (este último solo para abrir solo el resumen en el modo
-Fácil; sin él, el resumen sigue disponible como desplegable).
+`light-dark()`, OKLCH relative colour, `subgrid`, `:has()`, the Popover API,
+`@starting-style` and `::details-content` (the last one only to open the summary
+automatically in Fácil mode; without it, the summary is still available as a
+disclosure).
 
-Contenido ficticio: personas, lugares y datos son inventados.
-Diseñado y desarrollado por José Luis Pizarro.
+Fictional content: people, places and data are invented.
+Designed and developed by José Luis Pizarro.
